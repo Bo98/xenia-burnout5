@@ -67,6 +67,7 @@ constexpr fourcc_t kIoDeviceObjectTag = make_fourcc("iveD");
 constexpr fourcc_t kIoFileObjectTag = make_fourcc("eliF");
 constexpr fourcc_t kObDirectoryObjectTag = make_fourcc("eriD");
 constexpr fourcc_t kObSymbolicLinkObjectTag = make_fourcc("bmyS");
+constexpr fourcc_t kSessionObjectTag = make_fourcc("sseS");
 
 struct X_KPROCESS {
   X_KSPINLOCK thread_list_spinlock;
@@ -132,6 +133,7 @@ struct KernelGuestGlobals {
 
   // from xam.xex, this is not exported
   X_OBJECT_TYPE EnumeratorObjectType;
+  X_OBJECT_TYPE SessionObjectType;
 
   // a constant buffer that some object types' "unknown_size_or_object" field
   // points to

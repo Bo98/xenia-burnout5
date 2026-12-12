@@ -1796,6 +1796,11 @@ void KernelState::InitializeKernelGuestGlobals() {
   block->EnumeratorObjectType.close_proc =
       kernel_trampoline_group_.NewLongtermTrampoline(CloseEnumeratorProc);
 
+  // session object
+  block->SessionObjectType.pool_tag = kSessionObjectTag;
+  block->SessionObjectType.allocate_proc = trampoline_allocatepool;
+  block->SessionObjectType.free_proc = trampoline_freepool;
+
 #define offsetof32(s, m) static_cast<uint32_t>(offsetof(s, m))
 
   host_object_type_enum_to_guest_object_type_ptr_ = {
@@ -1828,7 +1833,10 @@ void KernelState::InitializeKernelGuestGlobals() {
            offsetof32(KernelGuestGlobals, ObSymbolicLinkObjectType)},
       {XObject::Type::Enumerator,
        kernel_guest_globals_ +
-           offsetof32(KernelGuestGlobals, EnumeratorObjectType)}};
+           offsetof32(KernelGuestGlobals, EnumeratorObjectType)},
+      {XObject::Type::Session,
+       kernel_guest_globals_ +
+           offsetof32(KernelGuestGlobals, SessionObjectType)}};
   block->UsbdBootEnumerationDoneEvent.header.signal_state = 1;
 }
 
