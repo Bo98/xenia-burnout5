@@ -602,16 +602,16 @@ int XSocket::WSARecvFrom(XWSABUF* buffers, uint32_t num_buffers,
         }
         active_overlapped_ = overlapped_ptr;
 
-        if (!polling_task_.valid()) {
-          polling_task_ =
-              std::async(std::launch::async, &XSocket::PollWSARecvFrom, this,
-                         true, receive_async_data);
-        } else {
-          auto status = polling_task_.wait_for(0ms);
-          if (status == std::future_status::ready) {
-            auto result = polling_task_.get();
-          }
+        // The previous task has finished its overlapped and is returning. It
+        // takes receive_mutex_ on its way out so don't hold it while waiting
+        if (polling_task_.valid()) {
+          receive_mutex_.unlock();
+          polling_task_.wait();
+          receive_mutex_.lock();
         }
+        polling_task_ =
+            std::async(std::launch::async, &XSocket::PollWSARecvFrom, this,
+                       true, receive_async_data);
         SetLastWSAError(X_WSAError::X_WSA_IO_PENDING);
       }
 
